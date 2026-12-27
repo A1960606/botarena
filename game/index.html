@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <title>BotArena · Sealed-bid duel lab</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">◈</span><div><strong>BotArena</strong><small>sealed-bid duel lab</small></div></div>
+    <div class="top-meta"><span class="status-dot"></span><span id="global-status">Ready for a duel</span></div>
+  </header>
+  <div class="shell">
+    <nav class="tabs" aria-label="Primary navigation">
+      <button class="tab active" data-view="arena">Arena<span class="tab-hint">live duel</span></button>
+      <button class="tab" data-view="replay">Replay<span class="tab-hint">inspect log</span></button>
+      <button class="tab" data-view="leaderboard">Leaderboard<span class="tab-hint">round robin</span></button>
+      <button class="tab" data-view="compare">Version compare<span class="tab-hint">taktik lab</span></button>
+      <button class="tab" data-view="developer">Developer<span class="tab-hint">API &amp; export</span></button>
+    </nav>
+
+    <main>
+      <section id="view-arena" class="view active" aria-labelledby="arena-title">
+        <div class="view-heading"><div><p class="eyebrow">LIVE DUEL</p><h1 id="arena-title">Arena</h1><p class="subtle">Run two deterministic bots through 30 sealed orders, then step through every reveal.</p></div><div class="pill" id="arena-hash">No log loaded</div></div>
+        <div class="panel setup-panel"><div class="field"><label for="arena-bot-a">Seat 1 · bot A</label><select id="arena-bot-a"></select></div><div class="versus">VS</div><div class="field"><label for="arena-bot-b">Seat 2 · bot B</label><select id="arena-bot-b"></select></div><div class="field seed-field"><label for="arena-seed">Duel seed</label><input id="arena-seed" type="number" min="0" step="1" value="24031"></div><button id="run-arena" class="button primary">Run duel <span>↵</span></button></div>
+        <div class="panel control-panel"><div class="control-group"><button id="arena-back" class="button icon" title="Previous order">← <span>Back</span></button><button id="arena-play" class="button primary" title="Play or pause">▶ <span>Play</span></button><button id="arena-pause" class="button icon" title="Pause playback">Ⅱ <span>Pause</span></button><button id="arena-forward" class="button icon" title="Next order">Next <span>→</span></button></div><div class="progress-wrap"><div class="progress-label"><span id="arena-progress-label">Order 0 / 60</span><span id="arena-leg-label">Ready</span></div><div class="progress"><i id="arena-progress"></i></div></div></div>
+        <div id="arena-summary" class="scoreboard panel empty-state"><span class="empty-icon">◎</span><h2>Choose two bots to begin</h2><p>Each duel plays the same 30 orders twice with seats swapped.</p></div>
+        <div id="arena-order" class="order-layout" hidden></div>
+      </section>
+
+      <section id="view-replay" class="view" aria-labelledby="replay-title">
+        <div class="view-heading"><div><p class="eyebrow">DETERMINISTIC LOG</p><h1 id="replay-title">Replay</h1><p class="subtle">Recompute a duel from its seed, or load a JSON log from the Developer page.</p></div><div class="pill" id="replay-hash">No log loaded</div></div>
+        <div class="panel setup-panel"><div class="field"><label for="replay-bot-a">Seat 1 · bot A</label><select id="replay-bot-a"></select></div><div class="versus">VS</div><div class="field"><label for="replay-bot-b">Seat 2 · bot B</label><select id="replay-bot-b"></select></div><div class="field seed-field"><label for="replay-seed">Duel seed</label><input id="replay-seed" type="number" min="0" step="1" value="24031"></div><button id="open-replay" class="button primary">Open replay</button></div>
+        <div class="panel control-panel"><div class="control-group"><button id="replay-back" class="button icon">← <span>Back</span></button><button id="replay-play" class="button primary">▶ <span>Play</span></button><button id="replay-pause" class="button icon" title="Pause playback">Ⅱ <span>Pause</span></button><button id="replay-forward" class="button icon">Next <span>→</span></button></div><div class="progress-wrap"><div class="progress-label"><span id="replay-progress-label">Order 0 / 60</span><span id="replay-leg-label">Ready</span></div><div class="progress"><i id="replay-progress"></i></div></div></div>
+        <div id="replay-content" class="panel empty-state"><span class="empty-icon">↺</span><h2>Open a duel replay</h2><p>The reveal explanation and score ledger will appear here.</p></div>
+      </section>
+
+      <section id="view-leaderboard" class="view" aria-labelledby="leaderboard-title">
+        <div class="view-heading"><div><p class="eyebrow">ROUND ROBIN</p><h1 id="leaderboard-title">Leaderboard</h1><p class="subtle">Every built-in bot plays every other bot in both seat orders.</p></div><button id="run-leaderboard" class="button primary">Run league</button></div>
+        <div id="leaderboard-summary" class="stats-row"></div>
+        <div class="panel table-panel"><div class="table-head"><span>Rank</span><span>Bot</span><span>W</span><span>D</span><span>L</span><span>Points</span><span>Avg score</span></div><div id="leaderboard-table" class="table-body"><div class="table-placeholder">Run the league to populate standings.</div></div></div>
+      </section>
+
+      <section id="view-compare" class="view" aria-labelledby="compare-title">
+        <div class="view-heading"><div><p class="eyebrow">REGRESSION LAB</p><h1 id="compare-title">Version comparison</h1><p class="subtle">Put two Taktik versions through identical opponents and seeds.</p></div><button id="run-compare" class="button primary">Run comparison</button></div>
+        <div class="panel compare-setup"><div class="field"><label for="compare-x">Version X</label><select id="compare-x"></select></div><div class="swap-mark">⇄</div><div class="field"><label for="compare-y">Version Y</label><select id="compare-y"></select></div><div class="field"><label for="compare-opponents">Opponents</label><select id="compare-opponents" multiple size="4" aria-label="Comparison opponents"></select></div></div>
+        <div id="compare-summary" class="stats-row"></div>
+        <div class="panel table-panel"><div class="section-title"><h2>Changed orders</h2><span class="subtle">Where the order winner differs between versions</span></div><div id="compare-table" class="changed-orders"><div class="table-placeholder">Run a comparison to inspect changed outcomes.</div></div></div>
+      </section>
+
+      <section id="view-developer" class="view" aria-labelledby="developer-title">
+        <div class="view-heading"><div><p class="eyebrow">BOT BUILDER</p><h1 id="developer-title">Developer</h1><p class="subtle">The interface is deliberately tiny: return a bid, or pass with <code>null</code>.</p></div></div>
+        <div class="developer-grid"><div class="panel docs-panel"><h2>Bot contract</h2><p>A bot is a plain object. <code>decide</code> is called once per order with a fresh public state.</p><pre><code>const myBot = {
+  id: 'my-bot',
+  name: 'My Bot',
+  version: '1.0',
+  decide(state) {
+    const cost = 3 * state.orderSize;
+    if (state.remainingCapacity &lt; state.orderSize) return null;
+    return Math.min(state.ceiling, cost + 1);
+  }
+};</code></pre><h3>State at decision time</h3><ul><li><code>orderIndex</code>, <code>orderSize</code>, <code>ceiling</code></li><li><code>remainingCapacity</code>, <code>currentScore</code>, <code>ordersRemaining</code></li><li><code>history</code> — revealed bids and winners in this leg</li></ul><p class="callout">Lowest valid bid wins. Equal bids go to seat 1. Invalid bids are logged as passes with a reason.</p></div><div class="panel docs-panel"><h2>Current duel log</h2><p id="developer-log-status" class="subtle">No duel has been run yet.</p><div class="developer-actions"><button id="export-log" class="button primary">Export JSON</button><label class="button"><span>Import JSON</span><input id="import-log" type="file" accept="application/json,.json" hidden></label></div><p class="subtle small">Export and import are local-only; no data leaves this browser. Imported logs open in Replay.</p><div class="hash-card"><span>Short hash</span><strong id="developer-hash">—</strong></div></div></div>
+      </section>
+    </main>
+    <footer><span>BotArena · deterministic by design</span><span>Seat 1 wins equal bids · 24 capacity per leg</span></footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
